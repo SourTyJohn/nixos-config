@@ -98,9 +98,13 @@ in
       effects = {
         blur.enable = false;
         cube.enable = false;
-        desktopSwitching.animation = "off";
+        desktopSwitching.animation = "slide";
         dimAdminMode.enable = false;
-        dimInactive.enable = false;
+
+        # Darken screen when inactive
+        dimInactive.enable = true;
+        dimInactive.strength = 50;
+
         fallApart.enable = false;
         fps.enable = false;
         minimization.animation = "off";
@@ -222,7 +226,7 @@ in
         autoSuspend.action = "nothing";
         dimDisplay.enable = false;
         powerButtonAction = "shutDown";
-        turnOffDisplay.idleTimeout = "never";
+        turnOffDisplay.idleTimeout = "300";  # 5 minutes
       };
     };
 
@@ -270,7 +274,7 @@ in
     };
 
     workspace = {
-      enableMiddleClickPaste = false;
+      enableMiddleClickPaste = true;
       clickItemTo = "select";
       colorScheme = "CatppuccinMacchiatoLavender";
       cursor.theme = "Yaru";
