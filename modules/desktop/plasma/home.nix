@@ -225,7 +225,7 @@ in
         autoSuspend.action = "nothing";
         dimDisplay.enable = false;
         powerButtonAction = "shutDown";
-        turnOffDisplay.idleTimeout = "300";  # 5 minutes
+        turnOffDisplay.idleTimeout = 300;  # 5 minutes
       };
     };
 
