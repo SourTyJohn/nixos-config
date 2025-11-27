@@ -103,7 +103,6 @@ in
 
         # Darken screen when inactive
         dimInactive.enable = true;
-        dimInactive.strength = 50;
 
         fallApart.enable = false;
         fps.enable = false;
