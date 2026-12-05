@@ -103,6 +103,20 @@ in
             ];
             userSettings = vscodeUserSettings;
           };
+
+          rust = {
+            extensions = with pkgs.vscode-extensions; [
+              rust-lang.rust-analyzer
+              dustypomerleau.rust-syntax
+              fill-labs.dependi
+              # general
+              ms-azuretools.vscode-docker
+              mhutchie.git-graph
+              github.vscode-github-actions
+            ];
+            userSettings = vscodeUserSettings;
+          };
+
         };
       };
         # Git

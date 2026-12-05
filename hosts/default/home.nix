@@ -10,7 +10,7 @@
     username = userConfig.home-manager-username;
     homeDirectory = userConfig.home-manager-home-dir;
 
-    stateVersion = "25.05";
+    stateVersion = "26.11";
 
     packages = with pkgs; [
       dig

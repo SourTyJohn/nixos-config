@@ -107,6 +107,7 @@ in
     p7zip # archive manager
 
     smartmontools
+    masterpdfeditor # pdf editor
   ];
 
 
@@ -169,5 +170,5 @@ in
   virtualisation.docker.rootless.enable = true;
   virtualisation.docker.rootless.setSocketVariable = true;
 
-  system.stateVersion = "25.05";
+  system.stateVersion = "26.11";
 }
