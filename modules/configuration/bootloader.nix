@@ -29,7 +29,6 @@ in
 
     # 
     consoleLogLevel = if silent_boot then 0 else 4;
-    initrd.verbose = if silent_boot then false else true;
     loader.timeout = if skip_generation_selection then 0 else 5;
     #
 
