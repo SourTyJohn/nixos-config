@@ -57,6 +57,7 @@ in
     ../../modules/services/trillium.nix
     ../../modules/services/postgres.nix
     ../../modules/services/drive-monitoring.nix
+    ../../modules/services/vpn.nix
   ];
 
 
