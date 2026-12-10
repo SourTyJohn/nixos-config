@@ -3,8 +3,10 @@
 {
   environment.systemPackages = with pkgs; [
     v2rayn
+    xray
     /* hiddify-app */
   ];
+  
   services.v2raya = {
     enable = true;
     cliPackage = pkgs.xray;
@@ -12,4 +14,12 @@
       v2ray = pkgs.xray;
     };
   };
+
+  systemd.tmpfiles.rules = [
+    # Ensure the directory exists and is owned by your user
+    "d /home/nix/.local/share/v2rayN/bin/xray 0755 nix users -"
+    # Declaratively symlink the xray binary from the Nix store
+    "L+ /home/nix/.local/share/v2rayN/bin/xray/xray - - - - ${pkgs.xray}/bin/xray"
+  ];
+
 }
