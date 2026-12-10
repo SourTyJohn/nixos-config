@@ -3,7 +3,7 @@
 {
   environment.systemPackages = with pkgs; [
     v2rayn
-    hiddify-app
+    /* hiddify-app */
   ];
   services.v2raya = {
     enable = true;
