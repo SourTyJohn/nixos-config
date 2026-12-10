@@ -6,7 +6,7 @@
     xray
     /* hiddify-app */
   ];
-  
+
   services.v2raya = {
     enable = true;
     cliPackage = pkgs.xray;
@@ -20,6 +20,9 @@
     "d /home/nix/.local/share/v2rayN/bin/xray 0755 nix users -"
     # Declaratively symlink the xray binary from the Nix store
     "L+ /home/nix/.local/share/v2rayN/bin/xray/xray - - - - ${pkgs.xray}/bin/xray"
+    # Geodata
+    "L+ /home/nix/.local/share/v2rayN/bin/geoip.dat - - - - ${pkgs.v2ray-geoip}/share/v2ray/geoip.dat"
+    "L+ /home/nix/.local/share/v2rayN/bin/geosite.dat - - - - ${pkgs.v2ray-domain-list-community}/share/v2ray/geosite.dat"
   ];
 
 }
