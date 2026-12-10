@@ -38,7 +38,6 @@ in
     # |---------------------------------------------------------------------------|
     ../../modules/desktop/plasma/configuration.nix
 
-
     # |---------------------------------------------------------------------------|
     # |                               <  SYSTEM  >                                |
     # |---------------------------------------------------------------------------|
@@ -52,12 +51,12 @@ in
     ../../modules/configuration/steam.nix
     ../../modules/configuration/cursor.nix
     ../../modules/configuration/libreoffice.nix
+    ../../modules/configuration/vpn.nix
 
     ../../modules/services/zapret.nix
     ../../modules/services/trillium.nix
     ../../modules/services/postgres.nix
     ../../modules/services/drive-monitoring.nix
-    ../../modules/services/vpn.nix
   ];
 
 
