@@ -28,7 +28,7 @@
   security.polkit.extraConfig = ''
     polkit.addRule(function(action, subject) {
       if (action.id.indexOf("org.freedesktop.resolve1.") == 0 &&
-          subject.user == "${userConfig.users[0]}") {
+          subject.user == "${userConfig.home-manager-username}") {
         return polkit.Result.YES;
       }
     });
