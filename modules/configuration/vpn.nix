@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, pkgs, userConfig, ... }:
 
 {
   environment.systemPackages = with pkgs; [
@@ -25,4 +25,12 @@
     "L+ /home/nix/.local/share/v2rayN/bin/geosite.dat - - - - ${pkgs.v2ray-domain-list-community}/share/v2ray/geosite.dat"
   ];
 
+  security.polkit.extraConfig = ''
+    polkit.addRule(function(action, subject) {
+      if (action.id.indexOf("org.freedesktop.resolve1.") == 0 &&
+          subject.user == "${userConfig.users[0]}") {
+        return polkit.Result.YES;
+      }
+    });
+  '';
 }
