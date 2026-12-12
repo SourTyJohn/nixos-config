@@ -1,20 +1,15 @@
 { config, pkgs, userConfig, ... }:
-
-let
-  xrayBinaryWrapped = pkgs.xray.overrideAttrs (old: {
-    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.makeBinaryWrapper ];
-    postFixup = ''
-      rm -f $out/bin/xray
-      makeBinaryWrapper $out/bin/.xray-wrapped $out/bin/xray \
-        --set-default XRAY_LOCATION_ASSET "$out/share/xray"
-    '';
-  });
-in
 {
   environment.systemPackages = with pkgs; [
     v2rayn
     xray
   ];
+
+  # Preserve the asset variables that the bash wrapper normally exports
+  environment.sessionVariables = {
+    V2RAY_LOCATION_ASSET = "${pkgs.xray}/share/v2ray";
+    XRAY_LOCATION_ASSET = "${pkgs.xray}/share/v2ray";
+  };
 
   services.v2raya = {
     enable = true;
@@ -25,7 +20,7 @@ in
   };
 
   systemd.tmpfiles.rules = [
-    # user symlinks -> point to /run/wrappers/bin/xray for cap_net_admin
+    # user symlinks -> point to the capability-wrapped binary
     "d /home/nix/.local/share/v2rayN/bin/xray 0755 nix users -"
     "L+ /home/nix/.local/share/v2rayN/bin/xray/xray - - - - /run/wrappers/bin/xray"
     "L+ /home/nix/.local/share/v2rayN/bin/geoip.dat - - - - ${pkgs.v2ray-geoip}/share/v2ray/geoip.dat"
@@ -49,7 +44,7 @@ in
 
   security.wrappers = {
     xray = {
-      source = "${xrayBinaryWrapped}/bin/xray";
+      source = "${pkgs.xray}/bin/.xray-wrapped";
       capabilities = "cap_net_admin,cap_net_raw+ep";
       owner = "root";
       group = "root";
