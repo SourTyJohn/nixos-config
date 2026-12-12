@@ -37,4 +37,20 @@
       }
     });
   '';
+
+  security.wrappers = {
+    xray = {
+      source = "${pkgs.xray}/bin/xray";
+      capabilities = "cap_net_admin,cap_net_raw+ep";
+      owner = "root";
+      group = "root";
+    };
+
+    # sing-box = {
+    #   source = "${pkgs.sing-box}/bin/sing-box";
+    #   capabilities = "cap_net_admin,cap_net_raw+ep";
+    #   owner = "root";
+    #   group = "root";
+    # };
+  };
 }
