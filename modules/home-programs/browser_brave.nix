@@ -7,7 +7,7 @@
 
     # Optional: force-install extensions by ID
     extensions = [
-      dgdbdodafgaeifgajaajohkjjgobcgje  # geo spoof
+      "dgdbdodafgaeifgajaajohkjjgobcgje  # geo spoof
       # "cjpalhdlnbpafiamejdnhcphjbkeiagm" # uBlock Origin
     ];
 
