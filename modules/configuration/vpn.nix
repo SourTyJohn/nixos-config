@@ -1,5 +1,15 @@
 { config, pkgs, userConfig, ... }:
 
+let
+  xrayBinaryWrapped = pkgs.xray.overrideAttrs (old: {
+    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.makeBinaryWrapper ];
+    postFixup = ''
+      rm -f $out/bin/xray
+      makeBinaryWrapper $out/bin/.xray-wrapped $out/bin/xray \
+        --set-default XRAY_LOCATION_ASSET "$out/share/xray"
+    '';
+  });
+in
 {
   environment.systemPackages = with pkgs; [
     v2rayn
@@ -39,12 +49,11 @@
   '';
 
   security.wrappers = {
-    xray = {
-      source = "${pkgs.xray}/bin/xray";
-      capabilities = "cap_net_admin,cap_net_raw+ep";
-      owner = "root";
-      group = "root";
-    };
+    source = "${xrayBinaryWrapped}/bin/xray";
+    capabilities = "cap_net_admin,cap_net_raw+ep";
+    owner = "root";
+    group = "root";
+
 
     # sing-box = {
     #   source = "${pkgs.sing-box}/bin/sing-box";
