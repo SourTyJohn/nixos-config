@@ -65,7 +65,6 @@
       # |-------------------------------------------------------------------------|
       ../../modules/home-programs/zsh.nix
       ../../modules/home-programs/albert.nix
-      ../../modules/home-programs/brave.nix
       ../../modules/home-programs/browser_firefox.nix
       ../../modules/home-programs/browser_brave.nix
       ../../modules/home-programs/programming.nix
