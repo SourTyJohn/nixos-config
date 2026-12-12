@@ -147,7 +147,7 @@ in
             config = {
               Appearance = {
                 autoFontAndSize = false;
-                customDateFormat = "ddd  d.MM.yy";
+                customDateFormat = "ddd   d.MM.yy";
                 dateDisplayFormat = "BesideTime";
                 dateFormat = "custom";
                 fontSize = 11;
@@ -161,17 +161,16 @@ in
           { name = "org.kde.plasma.panelspacer"; }
   
           {
-            name = "org.dhruv8sh.kara";
+            name = "org.kde.plasma.pager";
             config = {
-              general = {
-                animationDuration = 0;
-                highlightType = 1;
-                spacing = 4;
-                type = 1;
-              };
-              type1 = {
-                fixedLen = 3;
-                labelSource = 0;
+              General = {
+                # Show app icons inside the miniature window outlines
+                showWindowIcons = true;
+                # Keep desktop boxes clean without text/numbers overlapping the icons
+                displayedText = "Number"; # Options: "None", "Number", "Name"
+                # Show all 5 desktops (or set true to hide empty ones)
+                showOnlyCurrentScreen = false;
+                wrapPage = true;
               };
             };
           }
@@ -187,9 +186,9 @@ in
                   "org.kde.plasma.keyboardlayout"
                   "org.kde.plasma.networkmanagement"
                   "org.kde.plasma.volume"
+                  "org.kde.plasma.battery"
                 ];
                 hidden = [
-                  "org.kde.plasma.battery"
                   "org.kde.plasma.brightness"
                   "org.kde.plasma.clipboard"
                   "org.kde.plasma.devicenotifier"
