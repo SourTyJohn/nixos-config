@@ -14,7 +14,6 @@ in
   environment.systemPackages = with pkgs; [
     v2rayn
     xray
-    /* hiddify-app */
   ];
 
   services.v2raya = {
@@ -26,15 +25,15 @@ in
   };
 
   systemd.tmpfiles.rules = [
-    # user symlinks
+    # user symlinks -> point to /run/wrappers/bin/xray for cap_net_admin
     "d /home/nix/.local/share/v2rayN/bin/xray 0755 nix users -"
-    "L+ /home/nix/.local/share/v2rayN/bin/xray/xray - - - - ${pkgs.xray}/bin/xray"
+    "L+ /home/nix/.local/share/v2rayN/bin/xray/xray - - - - /run/wrappers/bin/xray"
     "L+ /home/nix/.local/share/v2rayN/bin/geoip.dat - - - - ${pkgs.v2ray-geoip}/share/v2ray/geoip.dat"
     "L+ /home/nix/.local/share/v2rayN/bin/geosite.dat - - - - ${pkgs.v2ray-domain-list-community}/share/v2ray/geosite.dat"
 
     # root symlinks
     "d /root/.local/share/v2rayN/bin/xray 0755 root root -"
-    "L+ /root/.local/share/v2rayN/bin/xray/xray - - - - ${pkgs.xray}/bin/xray"
+    "L+ /root/.local/share/v2rayN/bin/xray/xray - - - - /run/wrappers/bin/xray"
     "L+ /root/.local/share/v2rayN/bin/geoip.dat - - - - ${pkgs.v2ray-geoip}/share/v2ray/geoip.dat"
     "L+ /root/.local/share/v2rayN/bin/geosite.dat - - - - ${pkgs.v2ray-domain-list-community}/share/v2ray/geosite.dat"
   ];
@@ -49,17 +48,11 @@ in
   '';
 
   security.wrappers = {
-    source = "${xrayBinaryWrapped}/bin/xray";
-    capabilities = "cap_net_admin,cap_net_raw+ep";
-    owner = "root";
-    group = "root";
-
-
-    # sing-box = {
-    #   source = "${pkgs.sing-box}/bin/sing-box";
-    #   capabilities = "cap_net_admin,cap_net_raw+ep";
-    #   owner = "root";
-    #   group = "root";
-    # };
+    xray = {
+      source = "${xrayBinaryWrapped}/bin/xray";
+      capabilities = "cap_net_admin,cap_net_raw+ep";
+      owner = "root";
+      group = "root";
+    };
   };
 }
