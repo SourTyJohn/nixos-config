@@ -52,6 +52,7 @@ in
     ../../modules/configuration/cursor.nix
     ../../modules/configuration/libreoffice.nix
     ../../modules/configuration/vpn.nix
+    ../../modules/configuration/brave_policies.nix
 
     ../../modules/services/zapret.nix
     ../../modules/services/trillium.nix
