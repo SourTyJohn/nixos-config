@@ -2,14 +2,16 @@
 
 let
   proxyHost = "127.0.0.1";
-  proxyPort = "10808";
+  proxyPort = "10808";  # mixed port for socks and http
   httpProxy = "http://${proxyHost}:${proxyPort}";
-  noProxy = "localhost,127.0.0.1,::1,192.168.0.0/16,10.0.0.0/8";
+  noProxy = "localhost,127.0.0.1,::1";
 
   opencodeProxied = pkgs.symlinkJoin {
-    name = "opencode-proxied";
+    pname = "opencode-proxied";
+    version = pkgs.opencode.version;
     paths = [ pkgs.opencode ];
     nativeBuildInputs = [ pkgs.makeWrapper ];
+    passthru = pkgs.opencode.passthru;
     meta = pkgs.opencode.meta // {
       mainProgram = "opencode";
     };
@@ -39,17 +41,26 @@ in
       git
     ];
 
+    validateFiles = {
+      config = true;
+      cli = true;
+    };
+
     settings = {
       model = "opencode/deepseek-v4.1-flash-free";
       default_agent = "coder";
-      theme = "catppuccin";
-      autoupdate = false;
+      update = "disable";
       agents = {
         # Hide the built-in primary agents from interactive selection so the
         # primary picker only offers `readonly` and `coder`.
         build.hidden = true;
         plan.hidden = true;
       };
+
+      cli.theme = {
+        name = "catppuccin";
+        mode = "dark";
+      }; 
     };
 
     agents = {
@@ -130,6 +141,30 @@ in
             effect: deny
           - action: subagent
             resource: "*"
+            effect: deny
+          - action: shell
+            resource: "git commit *"
+            effect: deny
+          - action: shell
+            resource: "git push *"
+            effect: deny
+          - action: shell
+            resource: "git reset *"
+            effect: deny
+          - action: shell
+            resource: "git checkout *"
+            effect: deny
+          - action: shell
+            resource: "git restore *"
+            effect: deny
+          - action: shell
+            resource: "git switch *"
+            effect: deny
+          - action: shell
+            resource: "git clean *"
+            effect: deny
+          - action: shell
+            resource: "git stash *"
             effect: deny
         ---
 
