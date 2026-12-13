@@ -77,6 +77,7 @@
       ../../modules/home-programs/discord.nix
       ../../modules/home-programs/kitty.nix
       ../../modules/home-programs/easyeffects-audio.nix
+      ../../modules/home-programs/opencode.nix
     ];
 
 
