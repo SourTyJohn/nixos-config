@@ -56,11 +56,6 @@ in
         build.hidden = true;
         plan.hidden = true;
       };
-
-      cli.theme = {
-        name = "catppuccin";
-        mode = "dark";
-      }; 
     };
 
     agents = {
