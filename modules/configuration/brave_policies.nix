@@ -18,6 +18,9 @@
     TorDisabled = true;
 
     # Clean New Tab Page & UI defaults
+    # Force Brave to open the New Tab page on startup (5 = Open New Tab Page)
+    RestoreOnStartup = 5;
+    # Clean New Tab Page & UI defaults
     NewTabPageLocation = "chrome://newtab";
     BookmarkBarEnabled = false;
     ShowHomeButton = false;
