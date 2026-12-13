@@ -18,7 +18,7 @@
     TorDisabled = true;
 
     # Clean New Tab Page & UI defaults
-    NewTabPageLocation = "about:blank";
+    NewTabPageLocation = "chrome://newtab";
     BookmarkBarEnabled = false;
     ShowHomeButton = false;
     AutofillAddressEnabled = false;
