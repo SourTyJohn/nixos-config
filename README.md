@@ -93,6 +93,10 @@ Declarative **NixOS + Home Manager** flake configuration featuring **KDE Plasma 
 * **Theme:** `catppuccin`, with autoupdate disabled (versions are pinned by the flake)
 * **Proxy:** the `opencode` binary is wrapped with `HTTP_PROXY` / `HTTPS_PROXY` / `NO_PROXY` set to `127.0.0.1:10808`; it refuses to start while the proxy port is not listening (start `v2rayN` first)
 * **Config location:** managed declaratively in `opencode.nix` under `programs.opencode.settings`
+* **Agents** (declared under `programs.opencode.agents`):
+  * `readonly` — primary, read-only: cannot edit files, run shell commands, or launch subagents
+  * `coder` — primary, identical to the built-in `build` agent; used as the default agent
+  * `reviewer` — subagent that diffs the working tree, runs tests/linters, and reports `ERRORS FOUND` / `NO ERRORS FOUND`; runs on `opencode/kimi-k2.5-free`
 
 ---
 
