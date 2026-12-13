@@ -9,10 +9,6 @@ in
   # |-----------------------------------------------------------------------------|
   nixpkgs.overlays = [
     (
-      f: p: { zapret-data =
-      p.callPackage ../../packages/nixos/zapret-data.nix { };
-    })
-    (
       f: p: { elegant-grub-theme =
       p.callPackage ../../packages/nixos/elegant-grub-theme.nix { };
     })
@@ -54,7 +50,6 @@ in
     ../../modules/configuration/vpn.nix
     ../../modules/configuration/brave_policies.nix
 
-    ../../modules/services/zapret.nix
     ../../modules/services/trillium.nix
     ../../modules/services/postgres.nix
     ../../modules/services/drive-monitoring.nix

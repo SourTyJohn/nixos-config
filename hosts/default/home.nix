@@ -39,10 +39,6 @@
   # |-----------------------------------------------------------------------------|
   nixpkgs.overlays = [
     (
-      f: p: { zapret-data = 
-      p.callPackage ../../packages/home/nix-user-repos.nix { }; 
-    })
-    (
       f: p: { betterfox = 
       p.callPackage ../../packages/home/firefox-betterfox.nix { }; 
     })

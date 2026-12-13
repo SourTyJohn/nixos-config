@@ -1,6 +1,6 @@
 # SourTyJohn's nixos config
 
-Declarative **NixOS + Home Manager** flake configuration featuring dual **KDE Plasma 6**, split-proxy browser & messenger workflows (`v2rayN` + `xray` + `zapret`), reproducible Python/Go dev shells, and self-hosted services.
+Declarative **NixOS + Home Manager** flake configuration featuring **KDE Plasma 6**, split-proxy browser & messenger workflows (`v2rayN` + `xray`), reproducible Python/Go dev shells, and self-hosted services.
 
 *Last updated: December 13, 2026*
 
@@ -52,12 +52,12 @@ Declarative **NixOS + Home Manager** flake configuration featuring dual **KDE Pl
 │   └── wallpaper.jpg          # Desktop wallpaper
 ├── modules/
 │   ├── configuration/         # System modules (bootloader, brave_policies, cursor, hardware, libreoffice, network, steam, vpn)
-│   ├── desktop/               # Desktop environments (hyprland, plasma)
+│   ├── desktop/               # Desktop environment configuration (plasma)
 │   ├── home-programs/         # User applications (albert, brave, discord, fastfetch, firefox, gpg, kitty, obs, programming, telegram, vlc, zsh)
-│   └── services/              # System services (drive-monitoring, postgres, trillium, zapret)
+│   └── services/              # System services (drive-monitoring, postgres, trillium)
 └── packages/
     ├── home/                  # Custom Home Manager derivations (firefox-betterfox, firefox-minifox, nix-user-repos)
-    └── nixos/                 # Custom NixOS derivations (elegant-grub-theme, happ, zapret-data)
+    └── nixos/                 # Custom NixOS derivations (elegant-grub-theme)
 ```
 
 ---
@@ -65,7 +65,7 @@ Declarative **NixOS + Home Manager** flake configuration featuring dual **KDE Pl
 ## Programs & Stack
 
 ### Desktop & System
-* **Desktop Environments:** KDE Plasma 6 (`plasma-manager`) & Hyprland
+* **Desktop Environment:** KDE Plasma 6 (`plasma-manager`)
 * **Launcher & Terminal:** Albert launcher (`widgetsboxmodel-ng`), Kitty terminal, Fastfetch
 * **Bootloader:** GRUB with custom `elegant-grub-theme`
 * **Gaming:** Steam + Proton (configured for Intel CPU / NVIDIA GPU)
@@ -76,7 +76,6 @@ Declarative **NixOS + Home Manager** flake configuration featuring dual **KDE Pl
 * **Brave:** Minimalist enterprise policies (`brave_policies.nix`), dynamic `.env` User-Agent injection, and **SOCKS5 proxy lock (`127.0.0.1:10808`)**
 * **Telegram Desktop:** Wrapped with `proxychains-ng` — routes exclusively through the local SOCKS5 proxy (`127.0.0.1:10808`)
 * **v2rayN (+ Xray core):** Capability-wrapped ELF binary (`cap_net_admin,cap_net_raw+ep`), Polkit rules for `systemd-resolved`, and declarative port/log/fingerprint seeding
-* **Anti-Censorship:** `zapret-discord-youtube` service with custom hostlists (`zapret-data`) + custom `happ` package
 
 ### General Apps & Self-Hosted Services
 * **Productivity & Media:** LibreOffice, Discord, OBS Studio, VLC media player, GPG
@@ -112,5 +111,5 @@ Declarative **NixOS + Home Manager** flake configuration featuring dual **KDE Pl
 ## Thanks!
 
 Config was built with inspiration and parts from:
-* [sund3RRR/sunderOS](https://github.com/sund3RRR/sunderOS)
-* [AlexNabokikh/nix-config](https://github.com/AlexNabokikh/nix-config)
+* [sund3RRR/sunderOS](https://github.com)
+* [AlexNabokikh/nix-config](https://github.com)
