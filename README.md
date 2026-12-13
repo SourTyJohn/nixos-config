@@ -26,19 +26,20 @@ Config was made with parts from other configs:
 
 ## Programs
 
-os/programs updated: 11 november 2025
+os/programs updated: 13 december 2026
 
 #### General
 
-- Firefox + Librewolf
+- Firefox (for general usage) + Brave (works ONLY with socks5 local proxy. 10808 port)
 - Discord
 - LibreOffice
 - Steam + proton (Intel CPU / Nvidia GPU)
 - Trillium
 - zapret-discord-youtube
 - OBS
-- Telegram
+- Telegram (works ONLY with socks5 local proxy. 10808 port)
 - VLC player
+- v2rayN (+xray core)
 
 #### Code
 
