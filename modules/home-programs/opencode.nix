@@ -10,6 +10,9 @@ let
     name = "opencode-proxied";
     paths = [ pkgs.opencode ];
     nativeBuildInputs = [ pkgs.makeWrapper ];
+    meta = pkgs.opencode.meta // {
+      mainProgram = "opencode";
+    };
     postBuild = ''
       wrapProgram $out/bin/opencode \
         --run 'if ! ${pkgs.iproute2}/bin/ss -tlnH "sport = :${socksPort}" | grep -q .; then
