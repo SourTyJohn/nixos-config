@@ -101,7 +101,7 @@ in
     };
 
     # Global instructions loaded into every OpenCode session (~/.config/opencode/AGENTS.md)
-    rules = ''
+    context = ''
       - Never read or dump lockfiles (`flake.lock`, `package-lock.json`, `Cargo.lock`, `go.sum`, `yarn.lock`, `pnpm-lock.yaml`) or Nix `result` symlinks; inspect `flake.nix`, `package.json`, `Cargo.toml`, or `go.mod` instead.
       - When running `git diff`, always exclude lockfiles (e.g., `git diff -- . ':!*.lock' ':!*-lock.json' ':!go.sum'`).
     '';
