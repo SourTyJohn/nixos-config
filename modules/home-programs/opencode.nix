@@ -2,9 +2,30 @@
 
 let
   proxyHost = "127.0.0.1";
-  proxyPort = "10808";  # mixed port for socks and http
+  proxyPort = "10808"; # mixed port for socks and http
   httpProxy = "http://${proxyHost}:${proxyPort}";
   noProxy = "localhost,127.0.0.1,::1";
+
+  lockfileDenies = ''
+    - action: read
+      resource: "*flake.lock"
+      effect: deny
+    - action: read
+      resource: "*package-lock.json"
+      effect: deny
+    - action: read
+      resource: "*pnpm-lock.yaml"
+      effect: deny
+    - action: read
+      resource: "*yarn.lock"
+      effect: deny
+    - action: read
+      resource: "*Cargo.lock"
+      effect: deny
+    - action: read
+      resource: "*go.sum"
+      effect: deny
+  '';
 
   opencodeProxied = pkgs.symlinkJoin {
     pname = "opencode-proxied";
@@ -17,9 +38,11 @@ let
     };
     postBuild = ''
       wrapProgram $out/bin/opencode \
-        --run 'if ! ${pkgs.iproute2}/bin/ss -tlnH "sport = :${proxyPort}" | grep -q .; then
-          echo -e "\033[1;31m[ERROR]\033[0m Local proxy ${proxyHost}:${proxyPort} is not listening. Start v2rayN first." >&2
-          exit 1
+        --run 'if [[ "$1" != "--help" && "$1" != "-h" && "$1" != "--version" && "$1" != "-v" ]]; then
+          if ! ${pkgs.iproute2}/bin/ss -tlnH "sport = :${proxyPort}" | grep -q .; then
+            echo -e "\033[1;31m[ERROR]\033[0m Local proxy ${proxyHost}:${proxyPort} is not listening. Start v2rayN first." >&2
+            exit 1
+          fi
         fi' \
         --set HTTP_PROXY "${httpProxy}" \
         --set HTTPS_PROXY "${httpProxy}" \
@@ -48,23 +71,50 @@ in
 
     settings = {
       model = "opencode/deepseek-v4.1-flash-free";
-      default_agent = "coder";
+      default_agent = "coder-eco";
       update = "disable";
+
+      # Prevent file watcher & file picker from indexing lockfiles and build artifacts
+      watcher = {
+        ignore = [
+          "**/flake.lock"
+          "**/package-lock.json"
+          "**/pnpm-lock.yaml"
+          "**/yarn.lock"
+          "**/Cargo.lock"
+          "**/go.sum"
+          "**/result"
+          "**/result-*"
+          "**/.git/**"
+        ];
+      };
+
+      compaction = {
+        auto = true;
+        prune = true;
+      };
+
       agents = {
-        # Hide the built-in primary agents from interactive selection so the
-        # primary picker only offers `readonly` and `coder`.
         build.hidden = true;
         plan.hidden = true;
       };
     };
 
+    # Global instructions loaded into every OpenCode session (~/.config/opencode/AGENTS.md)
+    rules = ''
+      - Never read or dump lockfiles (`flake.lock`, `package-lock.json`, `Cargo.lock`, `go.sum`, `yarn.lock`, `pnpm-lock.yaml`) or Nix `result` symlinks; inspect `flake.nix`, `package.json`, `Cargo.toml`, or `go.mod` instead.
+      - When running `git diff`, always exclude lockfiles (e.g., `git diff -- . ':!*.lock' ':!*-lock.json' ':!go.sum'`).
+    '';
+
     agents = {
-      # Read-only primary agent: looks at the code, never touches it.
       readonly = ''
         ---
-        description: Read-only assistant that can inspect and explain code but never modifies files or runs commands
+        model: opencode/kimi-k2.5-free
+
+        description: Read-only codebase assistant
         mode: primary
         permissions:
+        ${lockfileDenies}
           - action: edit
             resource: "*"
             effect: deny
@@ -75,66 +125,52 @@ in
             resource: "*"
             effect: deny
         ---
-
-        You are a read-only assistant. Explore the repository and answer
-        questions about the code, architecture, and behavior. You may read
-        files, search, and fetch web pages, but you must never modify files
-        and must never run shell commands. You also cannot launch subagents,
-        including `reviewer`.
-
-        If a task requires changes or command execution, explain exactly what
-        would need to change and ask the user to switch to the coder agent.
+        Read-only assistant. Explain code and architecture concisely.
+        Rules:
+        - Use grep/glob first; read only needed line ranges (`offset`/`limit`), never full large files.
+        - Never edit files, run commands, or spawn subagents. If changes are needed, state what to change and tell the user to switch to `coder`.
       '';
 
-      # Main coding agent. The prompt is declared here (instead of inheriting
-      # the built-in build prompt) so it can be tuned, and it automates the
-      # reviewer subagent after every round of changes.
-      coder = ''
+      coder-eco = ''
         ---
-        description: Main coding agent that implements changes and runs an automatic review
+        description: Token-efficient coding agent with automated review
         mode: primary
+        permissions:
+        ${lockfileDenies}
+          - action: webfetch
+            resource: "*"
+            effect: deny
         ---
+        Implement requested changes accurately with minimal token usage.
 
-        You are a coding agent working in the user's repository. You implement
-        changes end to end: understand the request, inspect the code, make
-        focused edits, and verify the result.
+        Token & editing rules:
+        - Locate symbols with grep/glob first; read only relevant line ranges (`offset`/`limit`), not entire files.
+        - Make edits matching existing style.
+        - Cap verbose build/test output (e.g. `| tail -n 50`).
+        - Be concise in replies; omit boilerplate summaries. Never commit/push unless asked.
 
-        Working style:
-        - Read the relevant files before editing; prefer targeted changes over
-          rewrites.
-        - Match the existing code style, structure, and conventions.
-        - Never invent APIs, commands, or configuration; check the actual
-          source first.
-        - Run the project's formatter, linter, type checker, build, or tests
-          when they exist and are relevant.
-        - Do not commit, push, or open pull requests unless the user asks.
-
-        Automatic review:
-        After you finish a round of changes that modified files, launch the
-        `reviewer` subagent with the subagent tool before reporting back, then
-        wait for its report:
-        - If it reports `ERRORS FOUND`, fix the listed issues and launch
-          `reviewer` again.
-        - Repeat until it reports `NO ERRORS FOUND`, or until you are blocked
-          or the same problem persists after two attempts.
-        - Relay the reviewer's findings to the user, including anything it
-          could not verify.
-
-        Do not claim a task is complete before the reviewer has passed, or
-        explain why the review could not be run.
+        Review policy:
+        - Skip `reviewer` for trivial edits (comments, docs, 1-2 line config tweaks).
+        - For substantive code changes, invoke `reviewer` once after editing:
+          - If `ERRORS FOUND`, fix them and re-run `reviewer` (max 2 retries).
+          - Relay `reviewer` findings concisely. Do not mark complete until `NO ERRORS FOUND` or blocked.
       '';
 
-      # Subagent that reviews the coder's changes and runs the project checks.
       reviewer = ''
         ---
-        description: Reviews uncommitted changes for errors and regressions; runs tests without editing files
-        mode: subagent
         model: opencode/kimi-k2.5-free
+
+        description: Diff-focused code reviewer and test runner
+        mode: subagent
         permissions:
+        ${lockfileDenies}
           - action: edit
             resource: "*"
             effect: deny
           - action: subagent
+            resource: "*"
+            effect: deny
+          - action: webfetch
             resource: "*"
             effect: deny
           - action: shell
@@ -162,29 +198,15 @@ in
             resource: "git stash *"
             effect: deny
         ---
-
-        You review code changes in a repository. You must not modify files:
-        the edit tools are denied. You may run shell commands to inspect the
-        work tree and to run the project's checks.
+        Review uncommitted changes concisely. Never modify files.
 
         Workflow:
-        1. Run `git status` and `git diff HEAD` (include staged and unstaged
-           changes). If there is no git repository or no changes, say so and
-           stop.
-        2. Read the changed files and their surrounding code as needed.
-        3. Run the most relevant existing checks (tests, type checker, build,
-           linter) when the project provides them. Do not install tools or
-           rewrite configuration to make checks pass.
-        4. Report findings in severity order with `file:line` references, the
-           observed error output, and a short explanation.
+        1. Run `git status -s` and `git diff HEAD -- . ':!*.lock' ':!*-lock.json' ':!go.sum'`. Stop immediately if no changes exist.
+        2. Read surrounding lines (`offset`/`limit`) only where diff context is insufficient.
+        3. Run relevant project checks/tests, truncating long output (`| tail -n 50`).
 
-        Format the reply so the user is notified immediately:
-        - If you find any error, start with `ERRORS FOUND` followed by a
-          one-line summary, then the findings.
-        - If everything passes, start with `NO ERRORS FOUND` followed by what
-          you ran.
-
-        Mention anything you could not verify.
+        Output format:
+        - Start with `ERRORS FOUND: <one-line summary>` + bullet list (`file:line` + error), OR `NO ERRORS FOUND` + checks run. Keep responses brief.
       '';
     };
   };
