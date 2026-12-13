@@ -97,6 +97,7 @@ Declarative **NixOS + Home Manager** flake configuration featuring **KDE Plasma 
   * `readonly` — primary, read-only: cannot edit files, run shell commands, or launch subagents
   * `coder` — primary, identical to the built-in `build` agent; used as the default agent
   * `reviewer` — subagent that diffs the working tree, runs tests/linters, and reports `ERRORS FOUND` / `NO ERRORS FOUND`; runs on `opencode/kimi-k2.5-free`
+  * The built-in `build` and `plan` agents are hidden (`hidden = true`), so the primary picker only offers `readonly` and `coder`; `general` and `explore` remain available as subagents
 
 ---
 

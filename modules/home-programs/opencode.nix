@@ -44,6 +44,12 @@ in
       default_agent = "coder";
       theme = "catppuccin";
       autoupdate = false;
+      agents = {
+        # Hide the built-in primary agents from interactive selection so the
+        # primary picker only offers `readonly` and `coder`.
+        build.hidden = true;
+        plan.hidden = true;
+      };
     };
 
     agents = {
