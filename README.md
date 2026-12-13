@@ -1,6 +1,6 @@
 # SourTyJohn's nixos config
 
-Declarative **NixOS + Home Manager** flake configuration featuring **KDE Plasma 6**, split-proxy browser & messenger workflows (`v2rayN` + `xray`), reproducible Python/Go dev shells, and self-hosted services.
+Declarative **NixOS + Home Manager** flake configuration featuring **KDE Plasma 6**, split-proxy browser & messenger workflows (`v2rayN` + `xray`), a proxy-routed **OpenCode** AI coding agent setup, reproducible Python/Go dev shells, and self-hosted services.
 
 *Last updated: December 13, 2026*
 
@@ -53,7 +53,7 @@ Declarative **NixOS + Home Manager** flake configuration featuring **KDE Plasma 
 ├── modules/
 │   ├── configuration/         # System modules (bootloader, brave_policies, cursor, hardware, libreoffice, network, steam, vpn)
 │   ├── desktop/               # Desktop environment configuration (plasma)
-│   ├── home-programs/         # User applications (albert, brave, discord, fastfetch, firefox, gpg, kitty, obs, programming, telegram, vlc, zsh)
+│   ├── home-programs/         # User applications (albert, brave, discord, easyeffects-audio, fastfetch, firefox, gpg, kitty, obs, opencode, programming, telegram, vlc, zsh)
 │   └── services/              # System services (drive-monitoring, postgres, trillium)
 └── packages/
     ├── home/                  # Custom Home Manager derivations (firefox-betterfox, firefox-minifox, nix-user-repos)
@@ -83,8 +83,16 @@ Declarative **NixOS + Home Manager** flake configuration featuring **KDE Plasma 
 
 ### Development
 * **Editors:** VS Code (with separate **Python** and **Golang** profiles) & Cursor
+* **AI Coding Agent:** OpenCode (`modules/home-programs/opencode.nix`) wrapped to route all traffic through the local SOCKS5/HTTP proxy (`127.0.0.1:10808`), with `ripgrep`, `fd` and `git` as extra tools
 * **Runtimes & Containers:** Python `3.13.9`, Go, Docker
 * **Databases:** PostgreSQL service + `pgadmin4`
+
+#### OpenCode
+
+* **Model:** `opencode/deepseek-v4.1-flash-free`
+* **Theme:** `catppuccin`, with autoupdate disabled (versions are pinned by the flake)
+* **Proxy:** the `opencode` binary is wrapped with `HTTP_PROXY` / `HTTPS_PROXY` / `NO_PROXY` set to `127.0.0.1:10808`; it refuses to start while the proxy port is not listening (start `v2rayN` first)
+* **Config location:** managed declaratively in `opencode.nix` under `programs.opencode.settings`
 
 ---
 
@@ -103,8 +111,9 @@ Declarative **NixOS + Home Manager** flake configuration featuring **KDE Plasma 
 
 ## Post-Install Notes
 
-* **Brave Custom User-Agent:** Create `~/.config/brave-custom.env` containing `BRAVE_USER_AGENT="..."` to override Brave's User-Agent at runtime without rebuilding.
 * **v2rayN Subscriptions:** Import your server nodes inside `v2rayN`; local SOCKS5 port `10808`, `info` logging, and `random` TLS fingerprint are applied automatically on `home-manager switch`.
+* **Brave Custom User-Agent:** Create `~/.config/brave-custom.env` containing `BRAVE_USER_AGENT="..."` to override Brave's User-Agent at runtime without rebuilding.
+* **OpenCode Proxy Guard:** `opencode` only works while the local proxy is listening on `127.0.0.1:10808`. Start `v2rayN` before launching it, otherwise the wrapper exits with an error message.
 
 ---
 
