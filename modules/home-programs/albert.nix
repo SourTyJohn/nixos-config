@@ -1,3 +1,5 @@
+# USE WIN+A TO LAUNCH ANY APP
+
 {
   config,
   pkgs,

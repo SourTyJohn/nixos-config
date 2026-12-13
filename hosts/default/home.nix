@@ -76,6 +76,7 @@
       ../../modules/home-programs/vlc.nix
       ../../modules/home-programs/discord.nix
       ../../modules/home-programs/kitty.nix
+      ../../modules/home-programs/easyeffects-audio.nix
     ];
 
 
