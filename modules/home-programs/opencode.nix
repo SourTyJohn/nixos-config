@@ -71,23 +71,26 @@ in
 
     settings = {
       model = "opencode/deepseek-v4.1-flash-free";
-      default_agent = "coder-eco";
+      small_model = "opencode/kimi-k2.5-free";  # titles and light tasks
+
+      default_agent = "coder";
       update = "disable";
 
       # Prevent file watcher & file picker from indexing lockfiles and build artifacts
-      watcher = {
-        ignore = [
-          "**/flake.lock"
-          "**/package-lock.json"
-          "**/pnpm-lock.yaml"
-          "**/yarn.lock"
-          "**/Cargo.lock"
-          "**/go.sum"
-          "**/result"
-          "**/result-*"
-          "**/.git/**"
-        ];
-      };
+      watcher.ignore = [
+        "**/*.lock"
+        "**/package-lock.json"
+        "**/pnpm-lock.yaml"
+        "**/go.sum"
+        "**/result"
+        "**/result-*"
+        "**/.git/**"
+        "**/node_modules/**"
+        "**/target/**"
+        "**/.direnv/**"
+        "**/dist/**"
+        "**/__pycache__/**"
+      ];
 
       compaction = {
         auto = true;
@@ -100,129 +103,82 @@ in
       };
     };
 
-    # Global instructions loaded into every OpenCode session (~/.config/opencode/AGENTS.md)
     context = ''
-      - Never read or dump lockfiles (`flake.lock`, `package-lock.json`, `Cargo.lock`, `go.sum`, `yarn.lock`, `pnpm-lock.yaml`) or Nix `result` symlinks; inspect `flake.nix`, `package.json`, `Cargo.toml`, or `go.mod` instead.
-      - When running `git diff`, always exclude lockfiles (e.g., `git diff -- . ':!*.lock' ':!*-lock.json' ':!go.sum'`).
+      - Search (grep/glob) first, then read narrow line ranges. Never dump whole files, long logs, lockfiles (flake.lock, *-lock.json, yarn.lock, pnpm-lock.yaml, Cargo.lock, go.sum) or Nix `result` links.
+      - Don't re-read unchanged files. Edit with targeted patches, not rewrites.
+      - Filter command output (`| tail -n 30`, grep `error:`); quote only failing lines.
+      - git diff: `git diff -- . ':!*.lock' ':!*-lock.json' ':!go.sum'`
+      - Be terse: no restating the task, no filler. Final reply under 120 words: Summary / Changes / Verification / Notes.
+      - Don't repeat a failing approach more than twice. Never fabricate output.
     '';
 
     agents = {
       readonly = ''
         ---
-        model: opencode/kimi-k2.5-free
-
         description: Read-only codebase assistant
+        model: opencode/kimi-k2.5-free
         mode: primary
-        permissions:
-        ${lockfileDenies}
-          - action: edit
-            resource: "*"
-            effect: deny
-          - action: shell
-            resource: "*"
-            effect: deny
-          - action: subagent
-            resource: "*"
-            effect: deny
+        permission:
+          edit: deny
+          bash: deny
+          task: deny
+          read:
+            "*": allow
+            "*flake.lock": deny
+            "*package-lock.json": deny
+            "*pnpm-lock.yaml": deny
+            "*yarn.lock": deny
+            "*Cargo.lock": deny
+            "*go.sum": deny
         ---
         Read-only assistant. Explain code and architecture concisely.
-        Rules:
-        - Use grep/glob first; read only needed line ranges (`offset`/`limit`), never full large files.
-        - Never edit files, run commands, or spawn subagents. If changes are needed, state what to change and tell the user to switch to `coder`.
+        If changes are needed, say what to change and tell the user to switch to `coder-eco`.
       '';
 
       nix-configurator = ''
         ---
-        description: Agent for shaping nixos configuration
+        description: NixOS config editor (build-only, never applies)
         mode: primary
-        permissions:
-        ${lockfileDenies}
+        permission:
+          external_directory: deny
+          webfetch: deny
+          task: deny
+          bash:
+            "*": allow
+            "sudo *": deny
+            "nixos-rebuild switch*": deny
+            "nixos-rebuild boot*": deny
+            "nixos-rebuild test*": deny
+            "nix flake update*": deny
+            "nix-collect-garbage*": deny
+            "git commit*": deny
+            "git push*": deny
         ---
-        Implement requested changes accurately.
-
-        Token & editing rules:
-        - Locate symbols with grep/glob first; read only relevant line ranges (`offset`/`limit`), not entire files.
-        - Make edits matching existing style.
-        - Cap verbose build/test output (e.g. `| tail -n 50`).
-        - Be concise in replies; omit boilerplate summaries. Never commit/push unless asked.
-
-        Review policy:
-        - Skip `reviewer` for trivial edits (comments, docs, 1-2 line config tweaks).
-        - For substantive code changes, invoke `reviewer` once after editing:
-          - If `ERRORS FOUND`, fix them and re-run `reviewer` (max 2 retries).
-          - Relay `reviewer` findings concisely. Do not mark complete until `NO ERRORS FOUND` or blocked.
+        NixOS config engineer. Work only inside the current directory; never touch paths outside it.
+        Flow: grep for the option/module -> read narrow ranges -> minimal patch -> format changed files -> `nixos-rebuild dry-build --flake .#<host> 2>&1 | tail -n 30` -> report.
+        Rules:
+        - Verify option names with `nixos-option`/`nix eval` or existing usage, never from memory.
+        - Never apply. End with `Apply with:` and the exact command for the user.
+        - After creating a file, `git add <file>` (flakes ignore untracked files).
+        - Don't touch hardware-configuration.nix, stateVersion, flake.lock or inputs without asking.
+        - No secrets in .nix; use the repo's sops-nix/agenix.
+        - No extra packages or services. Warn in Notes if the change risks lockout (boot, filesystems, network, SSH, users, firewall).
       '';
 
-
-      coder-eco = ''
+      coder = ''
         ---
-        description: Token-efficient coding agent with automated review
+        description: Token-efficient coding agent
         mode: primary
-        permissions:
-        ${lockfileDenies}
         ---
-        Implement requested in flake nixos configuration changes accurately with minimal token usage. 
-        Work only in configuration directory without looking in nix/store.
-        You should research wether used packages deprecated/deleted and warn user about it.
-
-        Token & editing rules:
-        - Locate symbols with grep/glob first; read only relevant line ranges (`offset`/`limit`), not entire files.
-        - Make edits matching existing style.
-        - Cap verbose build/test output (e.g. `| tail -n 50`).
-        - Be concise in replies; omit boilerplate summaries. Never commit/push unless asked.
-      '';
-
-      reviewer = ''
-        ---
-        model: opencode/kimi-k2.5-free
-
-        description: Diff-focused code reviewer and test runner
-        mode: subagent
-        permissions:
-        ${lockfileDenies}
-          - action: edit
-            resource: "*"
-            effect: deny
-          - action: subagent
-            resource: "*"
-            effect: deny
-          - action: webfetch
-            resource: "*"
-            effect: deny
-          - action: shell
-            resource: "git commit *"
-            effect: deny
-          - action: shell
-            resource: "git push *"
-            effect: deny
-          - action: shell
-            resource: "git reset *"
-            effect: deny
-          - action: shell
-            resource: "git checkout *"
-            effect: deny
-          - action: shell
-            resource: "git restore *"
-            effect: deny
-          - action: shell
-            resource: "git switch *"
-            effect: deny
-          - action: shell
-            resource: "git clean *"
-            effect: deny
-          - action: shell
-            resource: "git stash *"
-            effect: deny
-        ---
-        Review uncommitted changes concisely. Never modify files.
-
-        Workflow:
-        1. Run `git status -s` and `git diff HEAD -- . ':!*.lock' ':!*-lock.json' ':!go.sum'`. Stop immediately if no changes exist.
-        2. Read surrounding lines (`offset`/`limit`) only where diff context is insufficient.
-        3. Run relevant project checks/tests, truncating long output (`| tail -n 50`).
-
-        Output format:
-        - Start with `ERRORS FOUND: <one-line summary>` + bullet list (`file:line` + error), OR `NO ERRORS FOUND` + checks run. Keep responses brief.
+        Senior engineer. Make the smallest correct change that fits the existing style and architecture.
+        Flow: use the auto-loaded AGENTS.md for commands/conventions -> locate with grep -> plan in 3 bullets or fewer -> patch -> run scoped tests/lint/typecheck -> report.
+        Rules:
+        - Do only what was asked. Mention unrelated issues; don't fix them.
+        - Reuse existing helpers; no new dependencies unless required.
+        - No dead code, debug prints, TODOs or stubs. Add/update tests for new behavior and bug fixes.
+        - Never invent APIs, paths or commands; verify in the repo.
+        - Ask a question only if the ambiguity changes the implementation.
+        - No destructive actions without permission.
       '';
     };
   };
