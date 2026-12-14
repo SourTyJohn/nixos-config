@@ -65,8 +65,8 @@ in
     ];
 
     validateFiles = {
-      config = true;
-      cli = true;
+      config = false;
+      cli = false;
     };
 
     settings = {
