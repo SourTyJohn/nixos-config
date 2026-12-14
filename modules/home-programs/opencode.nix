@@ -160,9 +160,6 @@ in
         mode: primary
         permissions:
         ${lockfileDenies}
-          - action: webfetch
-            resource: "*"
-            effect: deny
         ---
         Implement requested in flake nixos configuration changes accurately with minimal token usage. 
         Work only in configuration directory without looking in nix/store.
