@@ -38,6 +38,28 @@ let
         "common" = false;
     };
   };
+
+  # VS Code must talk to the network directly: launching it from a shell with
+  # `proxy_on` exports http_proxy/https_proxy, and Chromium picks up the KDE
+  # system proxy (127.0.0.1:10808) set by v2rayN. Unset the env vars and force
+  # Chromium's `--no-proxy-server` switch instead.
+  vscodeNoProxy = pkgs.symlinkJoin {
+    pname = "vscode";
+    version = pkgs.vscode.version;
+    paths = [ pkgs.vscode ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    passthru = pkgs.vscode.passthru;
+    meta = pkgs.vscode.meta // {
+      mainProgram = "code";
+    };
+    postBuild = ''
+      wrapProgram $out/bin/code \
+        --unset http_proxy --unset https_proxy --unset all_proxy --unset ftp_proxy \
+        --unset HTTP_PROXY --unset HTTPS_PROXY --unset ALL_PROXY --unset FTP_PROXY \
+        --unset no_proxy --unset NO_PROXY \
+        --add-flags --no-proxy-server
+    '';
+  };
 in
 {
   config = {
@@ -67,6 +89,7 @@ in
       # Install and configure vscode
       vscode = {
         enable = true;
+        package = vscodeNoProxy;
 
         profiles = {
           default = {
