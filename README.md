@@ -33,32 +33,31 @@ Declarative **NixOS + Home Manager** flake configuration featuring **KDE Plasma 
    nix-shell -p home-manager --run "home-manager switch --flake ~/Documents/nix-config/nixos#default"
    ```
 
+### Hardware
 
-## Install notes
+```nix
+# modules/configuration/hardware.nix:  hardware pci ports
+hardware.nvidia = {
+   # ...
+   intelBusId = "PCI:0@0:2:0";
+   nvidiaBusId = "PCI:1@0:0:0";
+   # ...
+};
+```
 
-1. modules/configuration/hardware
-   ```nix
-   # hardware pci ports
-   hardware.nvidia = {
-      # ...
-      intelBusId = "PCI:0@0:2:0";
-      nvidiaBusId = "PCI:1@0:0:0";
-      # ...
-   };
-   ```
+This command will show hardware ports:
+```bash
+nix-shell -p pciutils --run "lspci -D -d ::03xx"
+```
 
-   This command will show hardware ports:
-   ```bash
-   nix-shell -p pciutils --run "lspci -D -d ::03xx"
-   ```
+```nix
+hardware.nvidia = {
+   # ...
+   open = false;  # set to true if using better than gtx 10 series
+   # ...
+};
+```
 
-   ```nix
-   hardware.nvidia = {
-      # ...
-      open = false;  # set to true if using better than gtx 10 series
-      # ...
-   };
-   ```
 ---
 
 ## Repository Structure
