@@ -1,19 +1,31 @@
 { lib, ... }:
 
 {
-  hardware.graphics.enable = true;  # enable OpenGL
-  services.xserver.videoDrivers = [ "nvidia" ];  # Load nvidia driver for Xorg and Wayland
-  hardware.nvidia.open = false;  # for old/proprietary drivers. If newer than RTX 20, set to true
+  nixpkgs.config.allowUnfree = true;
 
-  # for laptop with 2 video cards
-  # scan with command: sudo lshs -c 
-  hardware.nvidia.prime = {
-    intelBusId = "PCI:0:02:0";  # integrated gpu
-    nvidiaBusId = "PCI:1:0:0";  # 
-    # amdBusId
+  hardware.graphics = {
+    enable = true;
+    enable32Bit = true;
   };
 
-  # launcn system with both gpu active for better performance
+  services.xserver.videoDrivers = [ "modesetting" "nvidia" ];
+
+  hardware.nvidia = {
+    modesetting.enable = true;
+    open = false; # false - Required for Pascal (GTX 10-series) GPUs
+    powerManagement.enable = false;
+
+    prime = {
+      offload = {
+        enable = true;
+        enableOffloadCmd = true;
+      };
+
+      intelBusId = "PCI:0@0:2:0";
+      nvidiaBusId = "PCI:1@0:0:0";
+    };
+  };
+
   specialisation = {
     gaming-time.configuration = {
       hardware.nvidia = {
@@ -25,12 +37,4 @@
       };
     };
   };
-
-  # Nvidia power management. Experimental, and can cause sleep/suspend to fail.
-  # Enable this if you have graphical corruption issues or application crashes after waking
-  # up from sleep. This fixes it by saving the entire VRAM memory to /tmp/ instead 
-  # of just the bare essentials.
-  powerManagement.enable = false;
-
-	# Nvidia settings menu accessible via `nvidia-settings`
 }
