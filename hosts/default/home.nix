@@ -78,6 +78,7 @@
       ../../modules/home-programs/kitty.nix
       ../../modules/home-programs/easyeffects-audio.nix
       ../../modules/home-programs/opencode.nix
+      ../../modules/home-programs/map-generator.nix
     ];
 
 

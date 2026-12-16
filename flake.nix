@@ -33,6 +33,12 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Azgaar's Fantasy Map Generator
+    fantasy-map-generator = {
+      url = "github:Azgaar/Fantasy-Map-Generator";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {
