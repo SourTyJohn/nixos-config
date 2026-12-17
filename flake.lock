@@ -38,6 +38,26 @@
         "type": "github"
       }
     },
+    "fantasy-map-generator": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797077620,
+        "narHash": "sha256-B5Tt1TWSfu0FCi3EtVS990mktdAgBpxysy/huC/Icig=",
+        "owner": "Azgaar",
+        "repo": "Fantasy-Map-Generator",
+        "rev": "65c74ff299b54c144b6aa0b4d66ac37285fd8abc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Azgaar",
+        "repo": "Fantasy-Map-Generator",
+        "type": "github"
+      }
+    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
@@ -186,6 +206,7 @@
       "inputs": {
         "catppuccin": "catppuccin",
         "disko": "disko",
+        "fantasy-map-generator": "fantasy-map-generator",
         "hardware": "hardware",
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs_3",
