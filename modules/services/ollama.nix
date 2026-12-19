@@ -18,7 +18,7 @@
     shell = pkgs.bash;
     # Public half of /home/nix/.ssh/openclaw_local (the gateway's sandbox key).
     openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHvoPDwrG97PnSYm7E5oyIHBYqAJQnwBASD++CBg3QWk openclaw-sandbox"
+      ''from="127.0.0.1,::1" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHvoPDwrG97PnSYm7E5oyIHBYqAJQnwBASD++CBg3QWk openclaw-sandbox''
     ];
   };
 

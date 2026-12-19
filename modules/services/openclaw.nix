@@ -82,6 +82,7 @@ in
     group = "users";
     createUser = false;
     stateDir = "/var/lib/openclaw";
+    environmentFiles = [ "${secretsDir}/telegram-user-id.env" ];
     environment = {
       GIT_AUTHOR_NAME = githubLogin;
       GIT_AUTHOR_EMAIL = githubEmail;
@@ -111,8 +112,8 @@ in
         enabled = true;
         dmPolicy = "allowlist";
         tokenFile = "${secretsDir}/telegram-bot-token";
-        # Replace 0 with your numeric Telegram user ID (allowFrom is inline-only).
-        allowFrom = [ 0 ];
+        # Resolved from TELEGRAM_USER_ID in ${secretsDir}/telegram-user-id.env.
+        allowFrom = [ "\${TELEGRAM_USER_ID}" ];
       };
 
       models.providers.ollama = {
