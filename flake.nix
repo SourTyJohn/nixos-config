@@ -39,6 +39,12 @@
       url = "github:Azgaar/Fantasy-Map-Generator";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # OpenClaw gateway (packaged runtime + systemd module)
+    nix-openclaw = {
+      url = "github:openclaw/nix-openclaw";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {
@@ -134,6 +140,7 @@
           disko.nixosModules.disko
           ./hosts/default/configuration.nix
           inputs.home-manager.nixosModules.default
+          inputs.nix-openclaw.nixosModules.openclaw-gateway
         ];
       };
     };

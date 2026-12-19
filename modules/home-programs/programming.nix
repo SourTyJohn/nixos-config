@@ -128,7 +128,6 @@ in
           };
         };
       };
-        # Git
       git = {
         enable = true;
         settings.user = {

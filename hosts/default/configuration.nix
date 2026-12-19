@@ -53,6 +53,8 @@ in
     ../../modules/services/trillium.nix
     ../../modules/services/postgres.nix
     ../../modules/services/drive-monitoring.nix
+    ../../modules/services/ollama.nix
+    ../../modules/services/openclaw.nix
   ];
 
 
