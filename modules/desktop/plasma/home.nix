@@ -13,10 +13,10 @@ in
     inputs.plasma-manager.homeModules.plasma-manager
   ];
 
-  # Set gpg agent specific to KDE/Kwallet
+  # Use KDE's Qt pinentry with the GPG agent.
   services.gpg-agent = {
-    pinentry.package = lib.mkForce pkgs.kwalletcli;
-    extraConfig = "pinentry-program ${pkgs.kwalletcli}/bin/pinentry-kwallet";
+    enable = true;
+    pinentry.package = pkgs.pinentry-qt;
   };
 
   programs.plasma = {
