@@ -17,16 +17,11 @@
                 mountOptions = [ "umask=0077" ];
               };
             };
-            luks = {
+            lvm = {
               size = "100%";
               content = {
-                type = "luks";
-                name = "crypted";
-                settings.allowDiscards = true; # для скорости SSD (TRIM)
-                content = {
-                  type = "lvm_pv";
-                  vg = "vgpool";
-                };
+                type = "lvm_pv";
+                vg = "vgpool";
               };
             };
           };
@@ -44,7 +39,7 @@
             };
           };
           root = {
-            size = "128G"; # размер раздела под систему NixOS
+            size = "256G"; # размер раздела под систему NixOS
             content = {
               type = "filesystem";
               format = "ext4";
