@@ -104,6 +104,7 @@ in
     };
 
     context = ''
+      - Your working directory is ~/Documents. If you want to read nix store, ask user first.
       - Search (grep/glob) first, then read narrow line ranges. Never dump whole files, long logs, lockfiles (flake.lock, *-lock.json, yarn.lock, pnpm-lock.yaml, Cargo.lock, go.sum) or Nix `result` links.
       - Don't re-read unchanged files. Edit with targeted patches, not rewrites.
       - Filter command output (`| tail -n 30`, grep `error:`); quote only failing lines.
