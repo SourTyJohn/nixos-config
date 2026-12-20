@@ -74,7 +74,19 @@ in
     };
   };
 
-  systemd.tmpfiles.rules = [ "d ${secretsDir} 0700 nix users -" ];
+  systemd.tmpfiles.rules = [
+    "d ${secretsDir} 0700 nix users -"
+    # Seed the agent workspace from the repo. `C` copies only when the target is
+    # missing, so runtime edits the agent makes to these files survive rebuilds.
+    # BOOTSTRAP.md is intentionally absent: it is a one-time ritual the agent
+    # deletes, and seeding it would resurrect it on every rebuild.
+    "d /var/lib/openclaw 0750 nix users -"
+    "d /var/lib/openclaw/workspace 0755 nix users -"
+    "C /var/lib/openclaw/workspace/AGENTS.md 0644 nix users - ${./openclaw-workspace/AGENTS.md}"
+    "C /var/lib/openclaw/workspace/SOUL.md 0644 nix users - ${./openclaw-workspace/SOUL.md}"
+    "C /var/lib/openclaw/workspace/USER.md 0644 nix users - ${./openclaw-workspace/USER.md}"
+    "C /var/lib/openclaw/workspace/IDENTITY.md 0644 nix users - ${./openclaw-workspace/IDENTITY.md}"
+  ];
 
   services.openclaw-gateway = {
     enable = true;
@@ -143,6 +155,7 @@ in
       agents.defaults = {
         model.primary = "ollama/qwen3:4b";
         models."ollama/qwen3:4b".params.thinking = false;
+        workspace = "/var/lib/openclaw/workspace";
         sandbox = {
           mode = "all";
           backend = "ssh";
