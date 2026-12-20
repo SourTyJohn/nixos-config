@@ -112,4 +112,4 @@ echo
 echo "Next steps:"
 echo "1. Add this public key to the agent's GitHub account:"
 sed 's/^/     /' "$ssh_dir/openclaw_github.pub"
-echo "2. Copy the repo tree to /etc/nixos and run: nixos-rebuild switch --flake /etc/nixos#default"
+echo "2. Run: nixos-rebuild switch --flake /path-to-flake#default"
