@@ -143,10 +143,31 @@
           inputs.nix-openclaw.nixosModules.openclaw-gateway
         ];
       };
+
+      # Ryzen 7 255 (Radeon 780M) + RTX 5050 laptop
+      amd = nixpkgs.lib.nixosSystem {
+        specialArgs = { inherit inputs; inherit userConfig; };
+        modules = [
+          disko.nixosModules.disko
+          ./hosts/amd/configuration.nix
+          inputs.home-manager.nixosModules.default
+          inputs.nix-openclaw.nixosModules.openclaw-gateway
+        ];
+      };
     };
 
     homeConfigurations = {
       default = home-manager.lib.homeManagerConfiguration {
+        inherit pkgs;
+        extraSpecialArgs = { inherit inputs; inherit userConfig; };
+        modules = [
+          ./hosts/default/home.nix
+          catppuccin.homeModules.catppuccin  # System theme for plasma6
+          nur.modules.homeManager.default  # Nix User Repos
+        ];
+      };
+
+      amd = home-manager.lib.homeManagerConfiguration {
         inherit pkgs;
         extraSpecialArgs = { inherit inputs; inherit userConfig; };
         modules = [

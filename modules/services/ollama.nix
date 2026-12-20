@@ -1,9 +1,9 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 {
   services.ollama = {
     enable = true;
-    # The nixpkgs module replaced `acceleration` with the package choice.
-    package = pkgs.ollama-cuda;
+    # The nixpkgs ollama module replaced `acceleration` with the package choice.
+    package = lib.mkDefault pkgs.ollama-cuda;
     # Static account: the OpenClaw sandbox logs in as this user over SSH.
     user = "ollama";
     modelsDir = "/data/ollama/models";

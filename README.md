@@ -21,6 +21,16 @@ nix-shell -p home-manager --run "home-manager switch --flake ~/Documents/nix-con
 bash ~/Documents/nix-config/nixos/scripts/setup-openclaw.sh   # again, to record the sshd host key
 ```
 
+Second profile for the Ryzen 7 255 + RTX 5050 laptop (`#amd`): regenerate
+`hosts/amd/hardware-configuration.nix` on that machine and replace the
+placeholder GPU bus IDs in `modules/configuration/hardware-amd.nix` with the
+output of `lspci -D -d ::03xx`, then:
+
+```bash
+sudo nixos-rebuild switch --flake ~/Documents/nix-config/nixos#amd
+nix-shell -p home-manager --run "home-manager switch --flake ~/Documents/nix-config/nixos#amd"
+```
+
 NVIDIA bus IDs live in `modules/configuration/hardware.nix`. Find yours with:
 ```bash
 nix-shell -p pciutils --run "lspci -D -d ::03xx"
