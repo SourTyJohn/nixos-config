@@ -11,7 +11,15 @@ in
 {
   imports = [
     inputs.plasma-manager.homeModules.plasma-manager
+    inputs.pager.homeManagerModules.default
   ];
+
+  programs.plasmaPager = {
+    enable = true;
+    cornerRadius = 6;
+    borderWidth = 1;
+    display = "icons";
+  };
 
   # Use KDE's Qt pinentry with the GPG agent.
   services.gpg-agent = {
@@ -134,7 +142,8 @@ in
     panels = [
       {
         alignment = "center";
-        height = 30;
+        # Taller panel gives the pager larger desktop previews
+        height = 44;
         lengthMode = "fill";
         location = "top";
         opacity = "translucent";
@@ -161,18 +170,7 @@ in
           { name = "org.kde.plasma.panelspacer"; }
   
           {
-            name = "org.kde.plasma.pager";
-            config = {
-              General = {
-                # Show app icons inside the miniature window outlines
-                showWindowIcons = true;
-                # Keep desktop boxes clean without text/numbers overlapping the icons
-                displayedText = "Number"; # Options: "None", "Number", "Name"
-                # Show all 5 desktops (or set true to hide empty ones)
-                showOnlyCurrentScreen = false;
-                wrapPage = true;
-              };
-            };
+            name = "org.custom.pager";
           }
           
           { name = "org.kde.plasma.panelspacer"; }

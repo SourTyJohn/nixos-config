@@ -16,6 +16,12 @@
       inputs.home-manager.follows = "home-manager";
     };
 
+    # Custom KDE Plasma pager widget
+    pager = {
+      url = "path:/home/nix/Documents/projects/pager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # NixOS profiles to optimize settings for different hardware
     hardware.url = "github:nixos/nixos-hardware";
 
