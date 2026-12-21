@@ -14,12 +14,7 @@ in
     inputs.pager.homeManagerModules.default
   ];
 
-  programs.plasmaPager = {
-    enable = true;
-    cornerRadius = 6;
-    borderWidth = 1;
-    display = "icons";
-  };
+  programs.plasmaPager.enable = true;
 
   # Use KDE's Qt pinentry with the GPG agent.
   services.gpg-agent = {
@@ -143,7 +138,7 @@ in
       {
         alignment = "center";
         # Taller panel gives the pager larger desktop previews
-        height = 44;
+        height = 32;
         lengthMode = "fill";
         location = "top";
         opacity = "translucent";
@@ -171,6 +166,11 @@ in
   
           {
             name = "org.custom.pager";
+            config.Appearance = {
+              cornerRadius = 6;
+              borderWidth = 1;
+              display = "icons";
+            };
           }
           
           { name = "org.kde.plasma.panelspacer"; }
