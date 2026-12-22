@@ -190,7 +190,7 @@ in
               inherit cornerRadius;
               borderWidth = 1;
               display = "icons";
-              showWindowOutlines = false;
+              dimEmptyDesktops = true;
               spacing = 3;
             };
           }
