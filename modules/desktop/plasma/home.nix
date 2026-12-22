@@ -7,7 +7,8 @@
 }:
 let
   wallpaper = ../../../misc/wallpaper.jpg;
-  windowGap = 6;
+  windowGap = 4;
+  cornerRadius = 6;
   shellPath = "plasma/shells/org.kde.plasma.desktop";
 in
 {
@@ -186,7 +187,7 @@ in
           {
             name = "org.custom.pager";
             config.Appearance = {
-              cornerRadius = 6;
+              inherit cornerRadius;
               borderWidth = 1;
               display = "icons";
               showWindowOutlines = false;
@@ -329,20 +330,21 @@ in
           ActiveOutlineUsePalette = true;
           DisableOutlineTile = false;
           DisableRoundTile = false;
-          InactiveCornerRadius = 8;
+          InactiveCornerRadius = cornerRadius;
           InactiveOutlineAlpha = 0;
           InactiveSecondOutlineThickness = 0;
           OutlineThickness = 1;
           SecondOutlineThickness = 0;
-          Size = 8;
+          Size = cornerRadius;
         };
         "Script-krohnkite" = {
           floatingClass = "brave-nngceckbapebfimnlniiiahkandclblb-Default,org.kde.kcalc,org.freedesktop.impl.portal.desktop.kde";
           screenGapBetween = windowGap;
-          screenGapBottom = 6;
-          screenGapLeft = 6;
-          screenGapRight = 6;
-          screenGapTop = 6;
+          screenGapBottom = windowGap;
+          screenGapLeft = windowGap;
+          screenGapRight = windowGap;
+          # Plasma reserves the panel height but not its floating offset.
+          screenGapTop = 2 * windowGap;
         };
         Windows = {
           DelayFocusInterval = 0;
