@@ -1,10 +1,19 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 let
   proxyHost = "127.0.0.1";
   proxyPort = "10808"; # mixed port for socks and http
   httpProxy = "http://${proxyHost}:${proxyPort}";
   noProxy = "localhost,127.0.0.1,::1";
+
+  proxyLauncher = pkgs.writeShellApplication {
+    name = "opencode-proxy";
+    runtimeInputs = with pkgs; [ systemd libnotify coreutils iproute2 ];
+    text = ''
+      OPENCODE_BINARY="${pkgs.opencode}/bin/opencode"
+      PROXY_URL="${httpProxy}"
+    '' + builtins.readFile ../../scripts/.check-opencode-proxy.sh;
+  };
 
   lockfileDenies = ''
     - action: read
@@ -38,22 +47,27 @@ let
     };
     postBuild = ''
       wrapProgram $out/bin/opencode \
-        --run 'if [[ "$1" != "--help" && "$1" != "-h" && "$1" != "--version" && "$1" != "-v" ]]; then
-          if ! ${pkgs.iproute2}/bin/ss -tlnH "sport = :${proxyPort}" | grep -q .; then
-            echo -e "\033[1;31m[ERROR]\033[0m Local proxy ${proxyHost}:${proxyPort} is not listening. Start v2rayN first." >&2
-            exit 1
-          fi
-        fi' \
         --set HTTP_PROXY "${httpProxy}" \
         --set HTTPS_PROXY "${httpProxy}" \
         --set http_proxy "${httpProxy}" \
         --set https_proxy "${httpProxy}" \
+        --set ALL_PROXY "${httpProxy}" \
+        --set all_proxy "${httpProxy}" \
         --set NO_PROXY "${noProxy}" \
-        --set no_proxy "${noProxy}"
+        --set no_proxy "${noProxy}" \
+        --run 'exec ${proxyLauncher}/bin/opencode-proxy "$@"'
     '';
   };
 in
 {
+  xdg.desktopEntries.opencode-compact = {
+    name = "OpenCode";
+    exec = "${config.programs.kitty.package}/bin/kitty -o window_padding_width=4 ${opencodeProxied}/bin/opencode";
+    icon = "kitty";
+    terminal = false;
+    categories = [ "Development" ];
+  };
+
   programs.opencode = {
     enable = true;
     package = opencodeProxied;
