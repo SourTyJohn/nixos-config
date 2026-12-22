@@ -283,8 +283,8 @@
         ]
       },
       "locked": {
-        "lastModified": 1797948083,
-        "narHash": "sha256-i7vpqvnGDrtGoV6vZI65CyGvtnqFUQZkYploI0Q4c3s=",
+        "lastModified": 1797948372,
+        "narHash": "sha256-V81E36mM3NofI0g2Q8sU5Bw0zCFl/L5Wy3S3HuMnx80=",
         "path": "/home/nix/Documents/projects/pager",
         "type": "path"
       },
