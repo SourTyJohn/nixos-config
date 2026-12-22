@@ -92,6 +92,8 @@ in
     };
 
     settings = {
+      plugins = [ "superpowers@git+https://github.com/obra/superpowers.git#v7.1.0" ];
+
       model = "opencode/deepseek-v4.1-flash-free";
       small_model = "opencode/kimi-k2.5-free";  # titles and light tasks
 
