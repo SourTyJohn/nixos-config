@@ -18,7 +18,7 @@
 
     # Custom KDE Plasma pager widget
     pager = {
-      url = "path:/home/nix/Documents/projects/pager";
+      url = "https://github.com/SourTyJohn/kde-pager/archive/refs/tags/release.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

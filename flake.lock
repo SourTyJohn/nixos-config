@@ -283,14 +283,14 @@
         ]
       },
       "locked": {
-        "lastModified": 1797948372,
-        "narHash": "sha256-V81E36mM3NofI0g2Q8sU5Bw0zCFl/L5Wy3S3HuMnx80=",
-        "path": "/home/nix/Documents/projects/pager",
-        "type": "path"
+        "lastModified": 1797948122,
+        "narHash": "sha256-73GbsPQRUyRj26AACOOSAmwI65YOm1PpHd9qEhMWHCc=",
+        "type": "tarball",
+        "url": "https://github.com/SourTyJohn/kde-pager/archive/refs/tags/release.tar.gz"
       },
       "original": {
-        "path": "/home/nix/Documents/projects/pager",
-        "type": "path"
+        "type": "tarball",
+        "url": "https://github.com/SourTyJohn/kde-pager/archive/refs/tags/release.tar.gz"
       }
     },
     "plasma-manager": {
