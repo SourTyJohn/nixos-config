@@ -155,11 +155,12 @@ in
       {
         alignment = "center";
         floating = true;
-        # Taller panel gives the pager larger desktop previews
-        height = 32;
+        height = 30;
+        hiding = "none";
         lengthMode = "fill";
         location = "top";
-        opacity = "translucent";
+        offset = 0;
+        opacity = "adaptive";
 
         widgets = [
           { name = "org.kde.plasma.marginsseparator"; }
@@ -188,6 +189,8 @@ in
               cornerRadius = 6;
               borderWidth = 1;
               display = "icons";
+              showWindowOutlines = false;
+              spacing = 3;
             };
           }
           
