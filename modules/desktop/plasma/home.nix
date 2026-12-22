@@ -7,6 +7,8 @@
 }:
 let
   wallpaper = ../../../misc/wallpaper.jpg;
+  windowGap = 6;
+  shellPath = "plasma/shells/org.kde.plasma.desktop";
 in
 {
   imports = [
@@ -15,6 +17,21 @@ in
   ];
 
   programs.plasmaPager.enable = true;
+
+  # Plasma normally removes floating margins when a window touches the panel.
+  # Keep the top panel floating without changing how it reserves screen space.
+  xdg.dataFile.${shellPath}.source = pkgs.runCommand "floating-plasma-shell" { } ''
+    cp -r ${pkgs.kdePackages.plasma-desktop}/share/${shellPath} "$out"
+    chmod u+w "$out/contents/views"
+    substituteInPlace "$out/contents/views/Panel.qml" \
+      --replace-fail 'property bool floating: panel.floating' \
+        'property bool floating: panel.floating
+        readonly property bool floatingTopPanel: floating && containment?.plasmoid?.location === PlasmaCore.Types.TopEdge' \
+      --replace-fail 'fixedTopFloatingPadding: floating &&' \
+        'fixedTopFloatingPadding: floatingTopPanel ? ${toString windowGap} : floating &&' \
+      --replace-fail 'if (panel.visibilityMode != Panel.NormalPanel && floating)' \
+        'if (floatingTopPanel || (panel.visibilityMode != Panel.NormalPanel && floating))'
+  '';
 
   # Use KDE's Qt pinentry with the GPG agent.
   services.gpg-agent = {
@@ -137,6 +154,7 @@ in
     panels = [
       {
         alignment = "center";
+        floating = true;
         # Taller panel gives the pager larger desktop previews
         height = 32;
         lengthMode = "fill";
@@ -317,7 +335,7 @@ in
         };
         "Script-krohnkite" = {
           floatingClass = "brave-nngceckbapebfimnlniiiahkandclblb-Default,org.kde.kcalc,org.freedesktop.impl.portal.desktop.kde";
-          screenGapBetween = 6;
+          screenGapBetween = windowGap;
           screenGapBottom = 6;
           screenGapLeft = 6;
           screenGapRight = 6;
