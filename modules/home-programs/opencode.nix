@@ -58,6 +58,14 @@ in
     enable = true;
     package = opencodeProxied;
 
+    cli = {
+      "$schema" = "https://opencode.ai/v2/cli.json";
+      theme = {
+        name = "system";
+        mode = "system";
+      };
+    };
+
     extraPackages = with pkgs; [
       ripgrep
       fd

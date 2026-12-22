@@ -5,6 +5,11 @@
   ...
 }:
 {
+  config.catppuccin.kitty = {
+    enable = true;
+    flavor = "macchiato";
+  };
+
   config.programs.kitty = {
     enable = true;
     settings = {
