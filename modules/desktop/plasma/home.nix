@@ -185,7 +185,7 @@ in
           { name = "org.kde.plasma.panelspacer"; }
   
           {
-            name = "org.custom.pager";
+            name = "sourtyjohn.pager";
             config.Appearance = {
               inherit cornerRadius;
               borderWidth = 1;
