@@ -154,7 +154,6 @@
       amd = nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs; inherit userConfig; };
         modules = [
-          disko.nixosModules.disko
           ./hosts/amd/configuration.nix
           inputs.home-manager.nixosModules.default
           inputs.nix-openclaw.nixosModules.openclaw-gateway
