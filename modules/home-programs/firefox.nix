@@ -8,6 +8,9 @@
     # package = pkgs.librewolf;
 
     profiles.default = {
+      id = 0;
+      isDefault = true;
+
       userChrome = builtins.concatStringsSep "\n" [
         (builtins.readFile "${pkgs.minifox}/chrome/userChrome.css")
         (builtins.readFile "${pkgs.minifox}/chrome/browser/icons.css")
@@ -21,7 +24,7 @@
         # (builtins.readFile "${betterfox}/Securefox.js")
         (builtins.readFile "${pkgs.betterfox}/Fastfox.js")
         (builtins.readFile "${pkgs.betterfox}/Peskyfox.js")
-        (builtins.readFile "${pkgs.pkgs.minifox}/user.js")
+        (builtins.readFile "${pkgs.minifox}/user.js")
       ];
 
       extensions.packages = with pkgs.nur.repos.rycee.firefox-addons; [
@@ -70,7 +73,6 @@
 
         # Hardware acceleration
         # See https://github.com/elFarto/nvidia-vaapi-driver?tab=readme-ov-file#firefox
-        "gfx.webrender.enebled" = true;
         "gfx.webrender.all" = true;
         "media.ffmpeg.vaapi.enabled" = true;
         "media.rdd-ffmpeg.enabled" = true;

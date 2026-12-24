@@ -162,23 +162,13 @@
     };
 
     homeConfigurations = {
-      default = home-manager.lib.homeManagerConfiguration {
+      "${userConfig.home-manager-username}" = home-manager.lib.homeManagerConfiguration {
         inherit pkgs;
-        extraSpecialArgs = { inherit inputs; inherit userConfig; };
+        extraSpecialArgs = { inherit inputs userConfig; };
         modules = [
           ./hosts/default/home.nix
-          catppuccin.homeModules.catppuccin  # System theme for plasma6
-          nur.modules.homeManager.default  # Nix User Repos
-        ];
-      };
-
-      amd = home-manager.lib.homeManagerConfiguration {
-        inherit pkgs;
-        extraSpecialArgs = { inherit inputs; inherit userConfig; };
-        modules = [
-          ./hosts/default/home.nix
-          catppuccin.homeModules.catppuccin  # System theme for plasma6
-          nur.modules.homeManager.default  # Nix User Repos
+          catppuccin.homeModules.catppuccin
+          nur.modules.homeManager.default
         ];
       };
     };
