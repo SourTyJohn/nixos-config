@@ -6,10 +6,14 @@ let
 in
 {
   boot = {
-    # loader.grub.devices = [ "/dev/nvme0n1" ];
-    
+    # enabling booting from grub
+    loader.systemd-boot.enable = false;
+    loader.grub.enable = true;
+
     loader.grub = {
       efiSupport = true;
+      device = "nodev";
+
       theme = pkgs.elegant-grub-theme.override {
         theme = "wave";
         type = "float";
@@ -32,7 +36,6 @@ in
     loader.timeout = if skip_generation_selection then 0 else 5;
     #
 
-    loader.systemd-boot.enable = true;
     plymouth.enable = true;
 
     # v4l (virtual camera) module settings
