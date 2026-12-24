@@ -66,7 +66,7 @@ in
   # |                      <  HOME MANAGER + USER CONFIG  >                       |
   # |-----------------------------------------------------------------------------|
   users.users = userConfig.users;  # userConfig defined in flake.nix
-  security.sudo.wheelNeedsPassword = false;  # disable password input for sudo command
+  security.sudo.wheelNeedsPassword = true;
 
   # enable zsh shell globally
   programs.zsh.enable = true;
