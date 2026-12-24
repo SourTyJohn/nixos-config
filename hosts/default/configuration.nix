@@ -14,7 +14,7 @@
     inputs.hardware.nixosModules.common-gpu-nvidia
     inputs.hardware.nixosModules.common-pc-ssd
     inputs.hardware.nixosModules.common-pc-laptop
-    ../../modules/configuration/hardware-amd.nix
+    ../../modules/hardware/_ryzen7_rtx5050.nix
   ];
 
   swapDevices = [

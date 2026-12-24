@@ -14,7 +14,7 @@
     inputs.hardware.nixosModules.common-gpu-nvidia
     inputs.hardware.nixosModules.common-pc-ssd
     inputs.hardware.nixosModules.common-pc-laptop
-    ../../modules/configuration/hardware.nix
+    ../../modules/hardware/_i5_1050ti.nix
   ];
 
   # Pascal (GTX 1050 Ti, sm_61) was dropped from CUDA 13 and the default

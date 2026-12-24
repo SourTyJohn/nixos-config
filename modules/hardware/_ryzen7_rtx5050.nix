@@ -16,8 +16,7 @@
       };
       sync.enable = lib.mkDefault false;
 
-      # Placeholders: update from `lspci -D -d ::03xx` on the laptop.
-      amdgpuBusId = "PCI:0@0:0:0";
+      amdgpuBusId = "PCI:5@0:0:0";
       nvidiaBusId = "PCI:1@0:0:0";
     };
   };
