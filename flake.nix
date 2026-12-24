@@ -140,21 +140,21 @@
     };
 
     nixosConfigurations = {
-      default = nixpkgs.lib.nixosSystem {
+      legacy = nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs; inherit userConfig; };
         modules = [
           disko.nixosModules.disko
-          ./hosts/default/configuration.nix
+          ./hosts/legacy/configuration.nix
           inputs.home-manager.nixosModules.default
           inputs.nix-openclaw.nixosModules.openclaw-gateway
         ];
       };
 
       # Ryzen 7 255 (Radeon 780M) + RTX 5050 laptop
-      amd = nixpkgs.lib.nixosSystem {
+      default = nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs; inherit userConfig; };
         modules = [
-          ./hosts/amd/configuration.nix
+          ./hosts/default/configuration.nix
           inputs.home-manager.nixosModules.default
           inputs.nix-openclaw.nixosModules.openclaw-gateway
         ];
@@ -166,7 +166,7 @@
         inherit pkgs;
         extraSpecialArgs = { inherit inputs userConfig; };
         modules = [
-          ./hosts/default/home.nix
+          ./hosts/base_home.nix
           catppuccin.homeModules.catppuccin
           nur.modules.homeManager.default
         ];
