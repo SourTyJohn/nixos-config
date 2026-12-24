@@ -1,7 +1,7 @@
 { config, pkgs, lib, ... }:
 
 let
-  inherit (config.boot.kernelPackages) kernel;
+  inherit (config.boot.kernelPackages) kernel kernelModuleMakeFlags;
   version = "0.2.3";
   src = pkgs.fetchurl {
     name = "ccenter023.tar.gz";
@@ -22,15 +22,16 @@ let
       mkdir "$sourceRoot/keyboard"
       tar xf "$keyboard" -C "$sourceRoot/keyboard" --strip-components=1
       echo 'obj-m := kernel/ keyboard/' > "$sourceRoot/Kbuild"
+      echo 'obj-m := src/tuxedo_keyboard.o src/clevo_acpi.o src/clevo_wmi.o' > "$sourceRoot/keyboard/Kbuild"
     '';
-    makeFlags = kernel.commonMakeFlags ++ [
+    makeFlags = kernelModuleMakeFlags ++ [
       "-C" "${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
-      "M=$(PWD)" "modules"
+      "M=$(PWD)"
+      "INSTALL_MOD_PATH=${placeholder "out"}"
     ];
-    installPhase = ''
-      install -Dm644 -t "$out/lib/modules/${kernel.modDirVersion}/extra" \
-        kernel/ccenter_dchu.ko keyboard/src/{tuxedo_keyboard,clevo_acpi,clevo_wmi}.ko
-    '';
+    buildFlags = [ "modules" ];
+    # Kbuild signs each module and installs the certificates NixOS aggregates.
+    installTargets = [ "modules_install" ];
   };
 
   ccenter = pkgs.stdenv.mkDerivation {
