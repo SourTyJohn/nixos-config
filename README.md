@@ -14,8 +14,8 @@ NixOS + Home Manager flake with KDE Plasma 6.
 
 | Flake target | Laptop | GPU configuration |
 | --- | --- | --- |
-| `#default` (formerly `#amd`) | Thunderobot Range 17 G2A EVO · Ryzen 7 255, Radeon 780M, RTX 5050 | [Open NVIDIA kernel modules](modules/hardware/_ryzen7_rtx5050.nix) |
-| `#legacy` (formerly `#default`) | Intel Core i5, GTX 1050 Ti | [NVIDIA 580 proprietary driver](modules/hardware/_i5_1050ti.nix) |
+| `#default`  | Thunderobot Range 17 G2A EVO · Ryzen 7 255, Radeon 780M, RTX 5050 | [Open NVIDIA kernel modules](modules/hardware/_ryzen7_rtx5050.nix) |
+| `#legacy` | Intel Core i5, GTX 1050 Ti | [NVIDIA 580 proprietary driver](modules/hardware/_i5_1050ti.nix) |
 
 Only `#default` includes [Clevo Control Center and Clevo Keyboard](modules/hardware/clevo.nix).
 `ccenterd` starts at boot. Launch `ccenter` for the GUI or run `ccenterctl status`
