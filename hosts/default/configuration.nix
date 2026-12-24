@@ -15,6 +15,7 @@
     inputs.hardware.nixosModules.common-pc-ssd
     inputs.hardware.nixosModules.common-pc-laptop
     ../../modules/hardware/_ryzen7_rtx5050.nix
+    ../../modules/hardware/clevo.nix
   ];
 
   swapDevices = [
