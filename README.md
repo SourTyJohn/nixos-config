@@ -2,7 +2,7 @@
 
 NixOS + Home Manager flake with KDE Plasma 6.
 
-*Last updated: December 20, 2026*
+*Last updated: December 25, 2026*
 
 ## Screenshots
 
@@ -10,32 +10,44 @@ NixOS + Home Manager flake with KDE Plasma 6.
 | :---: | :---: | :---: |
 | ![Vscode](git-images/vscode.png "Vscode") | ![Firefox](git-images/firefox.png "Firefox") | ![Albert](git-images/albert.png "Albert") |
 
+## Hosts
+
+| Flake target | Laptop | GPU configuration |
+| --- | --- | --- |
+| `#default` (formerly `#amd`) | Thunderobot Range 17 G2A EVO · Ryzen 7 255, Radeon 780M, RTX 5050 | [Open NVIDIA kernel modules](modules/hardware/_ryzen7_rtx5050.nix) |
+| `#legacy` (formerly `#default`) | Intel Core i5, GTX 1050 Ti | [NVIDIA 580 proprietary driver](modules/hardware/_i5_1050ti.nix) |
+
+Only `#default` includes [Clevo Control Center and Clevo Keyboard](modules/hardware/clevo.nix).
+`ccenterd` starts at boot. Launch `ccenter` for the GUI or run `ccenterctl status`
+to check fan readings. Opening Fan Speed Setting for the first time writes a default fan curve.
+
 ## Install
 
 ```bash
-git clone https://github.com ~/Documents/nix-config/nixos
-sudo nixos-generate-config --show-hardware-config > ~/Documents/nix-config/nixos/hosts/default/hardware-configuration.nix
-bash ~/Documents/nix-config/nixos/scripts/setup-openclaw.sh   # as user nix, before the first rebuild
-sudo nixos-rebuild switch --flake ~/Documents/nix-config/nixos#default
-nix-shell -p home-manager --run "home-manager switch --flake ~/Documents/nix-config/nixos#default"
-bash ~/Documents/nix-config/nixos/scripts/setup-openclaw.sh   # again, to record the sshd host key
+git clone https://github.com/SourTyJohn/nixos-config ~/Documents/nix-config
+cd ~/Documents/nix-config
 ```
 
-Second profile for the Ryzen 7 255 + RTX 5050 laptop (`#amd`): regenerate
-`hosts/amd/hardware-configuration.nix` on that machine and replace the
-placeholder GPU bus IDs in `modules/configuration/hardware-amd.nix` with the
-output of `lspci -D -d ::03xx`, then:
+Choose **one** host. Before switching, check `hosts/<host>/hardware-configuration.nix`
+against the target machine. `#legacy` also uses [Disko](hosts/legacy/disk-cfg.nix)
+with `/dev/sda` as the disk target. Verify the device before partitioning.
 
 ```bash
-sudo nixos-rebuild switch --flake ~/Documents/nix-config/nixos#amd
-nix-shell -p home-manager --run "home-manager switch --flake ~/Documents/nix-config/nixos#amd"
+host=default  # Use legacy for the Intel laptop
+sudo nixos-rebuild switch --flake ".#$host"
 ```
 
-NVIDIA bus IDs live in `modules/configuration/hardware.nix`. Find yours with:
+Both hosts share [one Home Manager profile](hosts/base_home.nix). Apply it as `nix`:
+
+```bash
+nix-shell -p home-manager --run "home-manager switch --flake .#nix"
+```
+
+The PRIME bus IDs are already set in the GPU modules linked above. To check them:
+
 ```bash
 nix-shell -p pciutils --run "lspci -D -d ::03xx"
 ```
-Set `hardware.nvidia.open = true` only for cards newer than the GTX 10 series.
 
 ## Installed
 
