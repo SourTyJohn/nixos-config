@@ -3,6 +3,8 @@
 {
   config.programs.firefox = {
     enable = true;
+    package = null;
+
     # package = pkgs.librewolf;
 
     profiles.default = {

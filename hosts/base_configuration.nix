@@ -103,6 +103,9 @@ in
     smartmontools
   ];
 
+  # browser
+  programs.firefox.enable = true;
+
   # unblock flask-wtf package
   nixpkgs.config.problems.handlers.flask-wtf.broken = "ignore";
 
