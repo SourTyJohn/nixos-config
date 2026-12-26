@@ -3,6 +3,7 @@
 {
   imports = [
     ../base_configuration.nix
+    ../../modules/desktop/plasma/waywallen.nix
 
     # |-----------------------------------------------------------------------------|
     # |                              <  HARDWARE  >                                 |

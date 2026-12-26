@@ -1,0 +1,69 @@
+{ pkgs, ... }:
+
+let
+  version = "0.7.2";
+  app = pkgs.appimageTools.wrapType2 {
+    pname = "waywallen";
+    inherit version;
+    src = pkgs.fetchurl {
+      url = "https://github.com/waywallen/waywallen/releases/download/v${version}/waywallen-${version}-x86_64.AppImage";
+      hash = "sha256-V2mE8IHeybmQEQxvV3q0prDig17UBYzHzSX0dPjDczg=";
+    };
+  };
+
+  display = pkgs.stdenvNoCC.mkDerivation rec {
+    pname = "waywallen-kde";
+    version = "0.4.10";
+    src = pkgs.fetchurl {
+      url = "https://github.com/waywallen/waywallen-display/releases/download/v${version}/waywallen-kde-${version}-x86_64.zip";
+      hash = "sha256-3pUQ+z1mnIXKOR39VU8M+tPqU/X/MtN0hb64JyE50N8=";
+    };
+    nativeBuildInputs = [ pkgs.unzip pkgs.autoPatchelfHook ];
+    buildInputs = [ pkgs.kdePackages.qtdeclarative pkgs.stdenv.cc.cc.lib ];
+    dontWrapQtApps = true;
+    installPhase = ''
+      dest=$out/share/plasma/wallpapers/org.waywallen.kde
+      mkdir -p "$dest"
+      cp -r metadata.json contents "$dest/"
+    '';
+  };
+
+  defaults = (pkgs.formats.toml {}).generate "waywallen.toml" {
+    global.renderer.enable_audio = false;
+    global.auto_replay = {
+      on_battery = "pause";
+      fullscreen = "pause";
+      gamemode = "pause";
+      session_locked = "pause";
+    };
+    plugin.waywallen-video.fps = "30";
+    plugin.waywallen-gltf.fps = "30";
+    plugin.wescene-renderer.fps = "30";
+  };
+
+  launcher = pkgs.writeShellApplication {
+    name = "waywallen";
+    text = ''
+      # Waywallen saves display assignments and preferences in this same file.
+      dir="''${XDG_CONFIG_HOME:-$HOME/.config}/waywallen"
+      mkdir -p "$dir"
+      if [[ ! -e "$dir/config.toml" ]]; then
+        install -m 600 ${defaults} "$dir/config.toml"
+      fi
+      export DRI_PRIME=pci-0000_05_00_0
+      exec ${app}/bin/waywallen "$@"
+    '';
+  };
+in
+{
+  environment.systemPackages = [
+    launcher
+    display
+    (pkgs.makeDesktopItem {
+      name = "waywallen";
+      desktopName = "Waywallen";
+      exec = "waywallen";
+      categories = [ "Settings" "DesktopSettings" ];
+    })
+  ];
+}
