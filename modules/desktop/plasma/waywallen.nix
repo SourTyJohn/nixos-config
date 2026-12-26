@@ -56,6 +56,14 @@ let
   };
 in
 {
+  environment.etc."xdg/autostart/org.waywallen.waywallen.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Waywallen
+    Exec=${launcher}/bin/waywallen --no-ui
+    OnlyShowIn=KDE;
+  '';
+
   environment.systemPackages = [
     launcher
     display
