@@ -5,6 +5,8 @@ let
   app = pkgs.appimageTools.wrapType2 {
     pname = "waywallen";
     inherit version;
+    # Pixiv sign-in loads WebKitGTK dynamically inside the AppImage environment.
+    extraPkgs = pkgs: [ pkgs.webkitgtk_6_0 ];
     src = pkgs.fetchurl {
       url = "https://github.com/waywallen/waywallen/releases/download/v${version}/waywallen-${version}-x86_64.AppImage";
       hash = "sha256-V2mE8IHeybmQEQxvV3q0prDig17UBYzHzSX0dPjDczg=";
@@ -63,6 +65,17 @@ let
       mkdir -p "$dir"
       if [[ ! -e "$dir/config.toml" ]]; then
         install -m 600 ${defaults} "$dir/config.toml"
+      fi
+      # Plasma registers displays only when its wallpaper plugin is active.
+      if [[ ''${1:-} == --no-ui ]]; then
+        ${pkgs.kdePackages.qttools}/bin/qdbus org.kde.plasmashell /PlasmaShell \
+          org.kde.PlasmaShell.evaluateScript '
+            for (const desktop of desktops()) {
+              if (desktop.screen >= 0 && desktop.wallpaperPlugin !== "org.waywallen.kde") {
+                desktop.wallpaperPlugin = "org.waywallen.kde";
+              }
+            }
+          ' || echo "Could not activate the Waywallen Plasma wallpaper" >&2
       fi
       export DRI_PRIME=pci-0000_05_00_0
       exec ${app}/bin/waywallen --plugin ${engine} "$@"
