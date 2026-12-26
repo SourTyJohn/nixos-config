@@ -28,6 +28,20 @@ let
     '';
   };
 
+  engine = pkgs.runCommand "open-wallpaper-engine-0.4.3" {
+    src = pkgs.fetchurl {
+      url = "https://github.com/waywallen/open-wallpaper-engine/releases/download/v0.4.3/open-wallpaper-engine-0.4.3-linux-x86_64.zip";
+      hash = "sha256-/26FzKWazReAtOG/7M2UXiX36kSI+FGPtiAcic0aTsk=";
+    };
+  } ''
+    plugin=$out/plugins/org.waywallen.open-wallpaper-engine
+    mkdir -p "$plugin"
+    ${pkgs.unzip}/bin/unzip -q "$src" -d "$plugin"
+    test -f "$plugin/plugin.toml"
+    test -x "$plugin/bin/owe-scene"
+    test -x "$plugin/bin/weweb/owe-web"
+  '';
+
   defaults = (pkgs.formats.toml {}).generate "waywallen.toml" {
     global.renderer.enable_audio = false;
     global.auto_replay = {
@@ -51,7 +65,7 @@ let
         install -m 600 ${defaults} "$dir/config.toml"
       fi
       export DRI_PRIME=pci-0000_05_00_0
-      exec ${app}/bin/waywallen "$@"
+      exec ${app}/bin/waywallen --plugin ${engine} "$@"
     '';
   };
 in
